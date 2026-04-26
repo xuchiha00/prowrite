@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ProWrite">
+<meta name="description" content="Professional document writer for company profiles, business letters, CVs and more.">
+<link rel="manifest" href="manifest.json">
+<title>ProWrite — Professional Documents</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg2: #16162a;
+    --bg3: #1e1e35;
+    --card: #1a1a30;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0eee8;
+    --text2: #a09ea8;
+    --text3: #6b6878;
+    --accent: #c9a84c;
+    --accent2: #e8c97a;
+    --blue: #4a7fa5;
+    --teal: #3a9a7a;
+    --purple: #7a6aad;
+    --coral: #b86a4a;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+  /* SPLASH SCREEN */
+  #splash {
+    position: fixed; inset: 0; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 100; transition: opacity 0.5s ease;
+  }
+  #splash .logo-mark {
+    width: 72px; height: 72px; border-radius: 20px;
+    background: linear-gradient(135deg, #c9a84c 0%, #e8c97a 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 32px; color: #0f0f1a;
+    margin-bottom: 16px; font-weight: 600;
+  }
+  #splash h1 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  #splash p { font-size: 13px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* MAIN LAYOUT */
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--bg2); border-bottom: 0.5px solid var(--border);
+    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .topbar-logo { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--accent); font-weight: 500; }
+  .topbar-doc { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); }
+  .topbar-badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500;
+    background: rgba(201,168,76,0.15); color: var(--accent2); letter-spacing: 0.03em;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 0; background: var(--bg2);
+    border-bottom: 0.5px solid var(--border); overflow-x: auto;
+    scrollbar-width: none; flex-shrink: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 10px 16px; font-size: 13px; font-weight: 400;
+    color: var(--text3); border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap; font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent); font-weight: 500; }
+  .tab-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  /* SCROLL CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 16px; -webkit-overflow-scrolling: touch; }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+  }
+  .form-intro { font-size: 12px; color: var(--text3); margin-bottom: 16px; line-height: 1.6; }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 500; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; background: var(--bg3); border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 11px 13px; font-size: 14px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color 0.2s; -webkit-appearance: none; appearance: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent);
+  }
+  .field textarea { resize: none; min-height: 80px; line-height: 1.6; }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a09ea8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  ::placeholder { color: var(--text3); }
+
+  /* GENERATE BUTTON */
+  .gen-btn {
+    width: 100%; padding: 15px; background: linear-gradient(135deg, #c9a84c, #e8c97a);
+    border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500;
+    color: #0f0f1a; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.02em; transition: opacity 0.2s, transform 0.1s;
+    margin-bottom: 10px;
+  }
+  .gen-btn:active { opacity: 0.85; transform: scale(0.98); }
+  .clear-btn {
+    width: 100%; padding: 12px; background: none;
+    border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 13px;
+    color: var(--text3); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+
+  /* LOADING */
+  #loading {
+    display: none; text-align: center; padding: 48px 24px;
+  }
+  .spinner-ring {
+    width: 40px; height: 40px; border: 2px solid var(--border2);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.9s linear infinite; margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p { font-size: 14px; color: var(--text3); }
+
+  /* PREVIEW */
+  #preview { display: none; }
+  .preview-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .preview-header span { font-size: 13px; color: var(--text3); }
+  .action-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .action-btn {
+    flex: 1; padding: 12px; border-radius: var(--radius-sm); font-size: 13px;
+    font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    border: 0.5px solid var(--border2); transition: opacity 0.2s;
+  }
+  .action-btn:active { opacity: 0.7; }
+  .btn-back { background: none; color: var(--text2); }
+  .btn-copy { background: linear-gradient(135deg, #c9a84c, #e8c97a); color: #0f0f1a; border: none; }
+
+  .doc-output {
+    background: var(--card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    font-size: 14px; line-height: 1.85; color: var(--text);
+  }
+  .doc-output h2 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500; color: var(--accent2); margin-bottom: 4px; }
+  .doc-output h3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-top: 18px; margin-bottom: 6px; }
+  .doc-output p { margin-bottom: 10px; color: var(--text2); }
+  .doc-output ul { padding-left: 18px; margin-bottom: 10px; }
+  .doc-output li { margin-bottom: 4px; color: var(--text2); }
+  .doc-output strong { color: var(--text); font-weight: 500; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--bg3); border: 0.5px solid var(--border2); border-radius: 24px;
+    padding: 10px 20px; font-size: 13px; color: var(--accent2); z-index: 999;
+    transition: transform 0.3s ease; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="logo-mark">P</div>
+  <h1>ProWrite</h1>
+  <p>Professional Documents</p>
+</div>
+
+<div id="app" style="display:none">
+  <div class="topbar">
+    <span class="topbar-logo">ProWrite</span>
+    <span class="topbar-doc" id="topbar-title">Company Profile</span>
+    <span class="topbar-badge" id="topbar-badge">Company</span>
+  </div>
+
+  <div class="tabs" id="tabs-bar">
+    <button class="tab active" onclick="selectDoc('company-profile')" id="tab-company-profile">
+      <span class="tab-dot" style="background:#4a7fa5"></span>Company Profile
+    </button>
+    <button class="tab" onclick="selectDoc('company-intro')" id="tab-company-intro">
+      <span class="tab-dot" style="background:#4a7fa5"></span>About Us
+    </button>
+    <button class="tab" onclick="selectDoc('business-letter')" id="tab-business-letter">
+      <span class="tab-dot" style="background:#3a9a7a"></span>Business Letter
+    </button>
+    <button class="tab" onclick="selectDoc('contract')" id="tab-contract">
+      <span class="tab-dot" style="background:#3a9a7a"></span>Contract
+    </button>
+    <button class="tab" onclick="selectDoc('cv')" id="tab-cv">
+      <span class="tab-dot" style="background:#7a6aad"></span>CV / Resume
+    </button>
+    <button class="tab" onclick="selectDoc('personal-profile')" id="tab-personal-profile">
+      <span class="tab-dot" style="background:#7a6aad"></span>Personal Profile
+    </button>
+  </div>
+
+  <div class="content" id="main-content">
+    <div id="form-area"></div>
+    <div id="loading">
+      <div class="spinner-ring"></div>
+      <p>Writing your document...</p>
+    </div>
+    <div id="preview"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+const FORMS = {
+  'company-profile': {
+    title: 'Company Profile', badge: 'Company',
+    intro: 'Fill in your company details to generate a formal company profile document.',
+    fields: [
+      {id:'company_name', label:'Company Name', type:'input', placeholder:'e.g. Al-Noor Trading Co.'},
+      {id:'founded', label:'Year Founded', type:'input', placeholder:'e.g. 2010'},
+      {id:'industry', label:'Industry / Sector', type:'input', placeholder:'e.g. Import & Export'},
+      {id:'location', label:'Location', type:'input', placeholder:'e.g. Peshawar, KPK, Pakistan'},
+      {id:'services', label:'Main Products / Services', type:'textarea', placeholder:'List your main products or services...'},
+      {id:'mission', label:'Mission Statement', type:'textarea', placeholder:'What is your company\'s mission?'},
+      {id:'team_size', label:'Team Size', type:'input', placeholder:'e.g. 50 employees'},
+      {id:'contact', label:'Contact / Website', type:'input', placeholder:'Phone, email or website'},
+    ]
+  },
+  'company-intro': {
+    title: 'About Us', badge: 'Company',
+    intro: 'Generate a polished "About Us" section for your website or brochure.',
+    fields: [
+      {id:'company_name', label:'Company Name', type:'input', placeholder:'Your company name'},
+      {id:'industry', label:'Industry', type:'input', placeholder:'e.g. Technology, Real Estate'},
+      {id:'location', label:'Location', type:'input', placeholder:'City, Country'},
+      {id:'core_values', label:'Core Values', type:'input', placeholder:'e.g. Integrity, Innovation, Quality'},
+      {id:'description', label:'What does your company do?', type:'textarea', placeholder:'Brief description of your business...'},
+      {id:'achievements', label:'Key Achievements', type:'textarea', placeholder:'Awards, milestones, notable projects...'},
+    ]
+  },
+  'business-letter': {
+    title: 'Business Letter', badge: 'Letter',
+    intro: 'Generate a formal business letter for any professional purpose.',
+    fields: [
+      {id:'sender_name', label:'Your Name / Company', type:'input', placeholder:'Full name or company name'},
+      {id:'sender_address', label:'Your Address', type:'input', placeholder:'Street, City, Country'},
+      {id:'recipient_name', label:'Recipient Name', type:'input', placeholder:'Person or company name'},
+      {id:'recipient_title', label:'Recipient Title', type:'input', placeholder:'e.g. CEO, Procurement Manager'},
+      {id:'subject', label:'Subject / Purpose', type:'input', placeholder:'e.g. Business Proposal'},
+      {id:'body', label:'Key Points to Include', type:'textarea', placeholder:'What should the letter say?'},
+      {id:'tone', label:'Tone', type:'select', options:['Formal','Polite but firm','Friendly professional']},
+    ]
+  },
+  'contract': {
+    title: 'Contract / Agreement', badge: 'Contract',
+    intro: 'Generate a basic contract draft. Always review with a lawyer before signing.',
+    fields: [
+      {id:'party1', label:'Party 1 (Your Name / Company)', type:'input', placeholder:'Full legal name'},
+      {id:'party2', label:'Party 2 (Other Party)', type:'input', placeholder:'Full legal name'},
+      {id:'contract_type', label:'Type of Agreement', type:'select', options:['Service Agreement','Supply Contract','Partnership Agreement','Non-Disclosure Agreement','Employment Contract']},
+      {id:'scope', label:'Scope of Work / Purpose', type:'textarea', placeholder:'What does this contract cover?'},
+      {id:'value', label:'Contract Value / Payment Terms', type:'input', placeholder:'e.g. PKR 500,000 in 2 installments'},
+      {id:'duration', label:'Duration / Timeline', type:'input', placeholder:'e.g. 3 months from May 2025'},
+      {id:'terms', label:'Special Terms or Conditions', type:'textarea', placeholder:'Any specific clauses...'},
+    ]
+  },
+  'cv': {
+    title: 'CV / Resume', badge: 'Personal',
+    intro: 'Generate a professional CV for job applications.',
+    fields: [
+      {id:'full_name', label:'Full Name', type:'input', placeholder:'Your full name'},
+      {id:'contact', label:'Phone / Email', type:'input', placeholder:'Contact details'},
+      {id:'location', label:'Location', type:'input', placeholder:'City, Country'},
+      {id:'title', label:'Professional Title', type:'input', placeholder:'e.g. Civil Engineer, Manager'},
+      {id:'summary', label:'Professional Summary', type:'textarea', placeholder:'2-3 sentences about your background...'},
+      {id:'experience', label:'Work Experience', type:'textarea', placeholder:'Roles, companies, years — e.g. Manager at XYZ (2018-2024)'},
+      {id:'education', label:'Education', type:'textarea', placeholder:'Degrees, institutions, years'},
+      {id:'skills', label:'Key Skills', type:'input', placeholder:'e.g. Project Management, MS Office'},
+    ]
+  },
+  'personal-profile': {
+    title: 'Personal Profile', badge: 'Personal',
+    intro: 'A professional personal profile for introductions, proposals or applications.',
+    fields: [
+      {id:'full_name', label:'Full Name', type:'input', placeholder:'Your full name'},
+      {id:'profession', label:'Profession / Role', type:'input', placeholder:'e.g. Lawyer, Businessman'},
+      {id:'location', label:'City / Country', type:'input', placeholder:'e.g. Peshawar, Pakistan'},
+      {id:'experience_years', label:'Years of Experience', type:'input', placeholder:'e.g. 15 years'},
+      {id:'background', label:'Professional Background', type:'textarea', placeholder:'Describe your career and expertise...'},
+      {id:'achievements', label:'Key Achievements', type:'textarea', placeholder:'Notable accomplishments, awards, projects...'},
+      {id:'objective', label:'Current Goal / Objective', type:'textarea', placeholder:'What are you seeking or offering?'},
+    ]
+  }
+};
+
+let currentDoc = 'company-profile';
+
+function selectDoc(type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + type).classList.add('active');
+  document.getElementById('tab-' + type).scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  currentDoc = type;
+  const cfg = FORMS[type];
+  document.getElementById('topbar-title').textContent = cfg.title;
+  document.getElementById('topbar-badge').textContent = cfg.badge;
+  document.getElementById('preview').style.display = 'none';
+  document.getElementById('loading').style.display = 'none';
+  renderForm(type);
+  document.getElementById('form-area').style.display = 'block';
+}
+
+function renderForm(type) {
+  const cfg = FORMS[type];
+  let html = `<div class="form-card"><p class="form-intro">${cfg.intro}</p>`;
+  cfg.fields.forEach(f => {
+    html += `<div class="field"><label>${f.label}</label>`;
+    if (f.type === 'textarea') {
+      html += `<textarea id="${f.id}" placeholder="${f.placeholder}" rows="3"></textarea>`;
+    } else if (f.type === 'select') {
+      html += `<select id="${f.id}">${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    } else {
+      html += `<input type="text" id="${f.id}" placeholder="${f.placeholder}">`;
+    }
+    html += `</div>`;
+  });
+  html += `</div>
+  <button class="gen-btn" onclick="generateDoc()">Generate Document →</button>
+  <button class="clear-btn" onclick="resetForm()">Clear all fields</button>`;
+  document.getElementById('form-area').innerHTML = html;
+}
+
+function resetForm() {
+  document.querySelectorAll('#form-area input, #form-area textarea, #form-area select').forEach(el => {
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else el.value = '';
+  });
+}
+
+async function generateDoc() {
+  const cfg = FORMS[currentDoc];
+  const data = {};
+  cfg.fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (el) data[f.label] = el.value.trim();
+  });
+  const filled = Object.entries(data).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n');
+  if (!filled) { showToast('Please fill in at least one field'); return; }
+
+  document.getElementById('form-area').style.display = 'none';
+  document.getElementById('preview').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  window.scrollTo(0,0);
+
+  const prompt = `You are a professional document writer in Pakistan. Generate a polished, formal ${cfg.title} document based on:\n\n${filled}\n\nFormat as clean HTML using only: <h2>, <h3>, <p>, <ul>, <li>, <strong>, <br>. No wrappers, no CSS, no markdown. Make it professional and suitable for business use in Pakistan. Use formal English.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await res.json();
+    const text = d.content?.map(i=>i.text||'').join('') || '<p>Error generating document. Please try again.</p>';
+    document.getElementById('preview').innerHTML = `
+      <div class="action-row">
+        <button class="action-btn btn-back" onclick="backToForm()">← Edit</button>
+        <button class="action-btn btn-copy" onclick="copyDoc()">Copy Document</button>
+      </div>
+      <div class="doc-output" id="doc-content">${text}</div>`;
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('preview').style.display = 'block';
+    document.getElementById('main-content').scrollTo(0,0);
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('form-area').style.display = 'block';
+    showToast('Error — please try again');
+  }
+}
+
+function backToForm() {
+  document.getElementById('preview').style.display = 'none';
+  document.getElementById('form-area').style.display = 'block';
+}
+
+function copyDoc() {
+  const el = document.getElementById('doc-content');
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(() => showToast('Copied to clipboard!')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = el.innerText;
+    document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied!');
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+    }, 500);
+  }, 1200);
+  renderForm('company-profile');
+});
+</script>
+</body>
+</html>
